@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     ClínicaSys — Sistema de Clínica Médica
+     Disciplina: Códigos de Alta Performance
+     Arquivo único HTML com CSS e JavaScript embutidos.
+     Não requer servidor — abre direto no navegador.
+============================================================ -->
+<html lang="pt-BR">
+<head>
+<!-- Define a codificação de caracteres como UTF-8 (suporta acentos e ç) -->
+<meta charset="UTF-8">
+<!-- Torna o site responsivo em dispositivos móveis -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClínicaSys — Sistema de Clínica Médica</title>
+<!-- Importa a fonte Plus Jakarta Sans do Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Reset global: remove margin e padding padrão do navegador;
+   box-sizing: garante que padding/border não aumentem o tamanho do elemento */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* Variáveis CSS globais (tokens de design):
+   Definidas em :root para ficarem disponíveis em todo o documento.
+   Permite mudar cores, sombras e bordas em um só lugar. */
+:root{
+  /* Paleta principal: tons de verde-azulado (teal) */
+  --teal:#0D9488;--teal-light:#14B8A6;--teal-dark:#0F766E;--teal-bg:#F0FDFA;--teal-border:#99F6E4;
+  /* Cores de fundo e superfície (backgrounds) */
+  --bg:#F8FAFC;--surface:#FFFFFF;--surface2:#F1F5F9;--surface3:#E2E8F0;
+  /* Cores de texto: primário (quase preto), secundário (cinza médio), terciário (cinza claro) */
+  --text:#0F172A;--text2:#475569;--text3:#94A3B8;
+  /* Cores de borda */
+  --border:#E2E8F0;--border2:#CBD5E1;
+  /* Cores semânticas: vermelho (erro/cancelado), âmbar (aviso), verde (sucesso), azul (info) */
+  --red:#EF4444;--red-bg:#FEF2F2;--red-border:#FECACA;
+  --amber:#F59E0B;--amber-bg:#FFFBEB;--amber-border:#FDE68A;
+  --green:#10B981;--green-bg:#ECFDF5;--green-border:#A7F3D0;
+  --blue:#3B82F6;--blue-bg:#EFF6FF;--blue-border:#BFDBFE;
+  /* Largura fixa da barra lateral do sistema interno */
+  --sidebar-w:240px;
+  /* Raios de borda para componentes (arredondamento) */
+  --radius:8px;--radius-lg:12px;--radius-xl:16px;
+  /* Sombras para elevar elementos visualmente */
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.05);
+  --shadow-md:0 4px 12px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.05);
+}
+/* Altura total na viewport; fonte padrão do sistema; fundo e cor de texto globais */
+html,body{height:100%;font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+
+/* ══════════════════════════════════
+   TELA DE LOGIN
+   Ocupa 100% da viewport em duas colunas:
+   esquerda = arte decorativa, direita = formulário
+══════════════════════════════════ */
+#screen-login{display:flex;height:100vh}
+.login-art{flex:1;background:linear-gradient(135deg,#0F766E 0%,#0D9488 40%,#14B8A6 100%);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:3rem;position:relative;overflow:hidden}
+.login-art::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.login-art-logo{display:flex;align-items:center;gap:12px;margin-bottom:3rem}
+.login-art-logo .logo-icon{width:48px;height:48px;background:rgba(255,255,255,.2);border-radius:12px;display:flex;align-items:center;justify-content:center}
+.login-art-logo .logo-icon svg{width:28px;height:28px;stroke:white}
+.login-art-logo span{font-size:1.5rem;font-weight:700;color:white}
+.login-art h1{font-size:2rem;font-weight:700;color:white;text-align:center;line-height:1.3;margin-bottom:1rem}
+.login-art p{color:rgba(255,255,255,.75);text-align:center;font-size:.9rem;max-width:320px}
+.login-art-cards{display:flex;gap:12px;margin-top:2.5rem;flex-wrap:wrap;justify-content:center}
+.art-card{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:.75rem 1.25rem;color:white;font-size:.8rem;font-weight:500}
+.login-form-side{width:420px;display:flex;align-items:center;justify-content:center;padding:3rem}
+.login-box{width:100%}
+.login-box h2{font-size:1.5rem;font-weight:700;color:var(--text);margin-bottom:.5rem}
+.login-box p{color:var(--text2);font-size:.875rem;margin-bottom:2rem}
+.form-group{margin-bottom:1.25rem}
+.form-group label{display:block;font-size:.8rem;font-weight:600;color:var(--text2);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.04em}
+.form-group input{width:100%;padding:.75rem 1rem;border:1.5px solid var(--border2);border-radius:var(--radius);font-family:inherit;font-size:.9rem;color:var(--text);background:var(--surface);transition:border-color .2s,box-shadow .2s;outline:none}
+.form-group input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,.12)}
+.login-hint{font-size:.78rem;color:var(--text3);margin-bottom:1.5rem;background:var(--surface2);padding:.6rem .9rem;border-radius:var(--radius);border-left:3px solid var(--teal)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:.65rem 1.25rem;border-radius:var(--radius);font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;border:none;text-decoration:none}
+.btn-primary{background:var(--teal);color:white;width:100%;padding:.8rem}
+.btn-primary:hover{background:var(--teal-dark);transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.btn-sm{padding:.4rem .85rem;font-size:.8rem}
+.btn-ghost{background:transparent;color:var(--text2);border:1.5px solid var(--border2)}
+.btn-ghost:hover{background:var(--surface2);color:var(--text)}
+.btn-danger{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+.btn-danger:hover{background:var(--red);color:white}
+.btn-success{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.btn-success:hover{background:var(--green);color:white}
+.btn-teal-outline{background:transparent;color:var(--teal);border:1.5px solid var(--teal-border)}
+.btn-teal-outline:hover{background:var(--teal-bg)}
+
+/* ══════════════════════════════════
+   PORTAL DO PACIENTE
+   Interface separada do sistema interno.
+   Exibida somente quando perfil = "paciente".
+══════════════════════════════════ */
+#screen-paciente{display:none;height:100vh;flex-direction:column;background:var(--bg)}
+.portal-topbar{height:60px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 2rem;gap:1rem;flex-shrink:0}
+.portal-topbar .logo-mark{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.95rem;color:var(--teal-dark)}
+.portal-topbar .logo-mark .logo-icon{width:30px;height:30px;background:var(--teal);border-radius:7px;display:flex;align-items:center;justify-content:center}
+.portal-topbar .logo-mark .logo-icon svg{width:16px;height:16px;stroke:white}
+.portal-user-chip{display:flex;align-items:center;gap:8px;margin-left:auto;background:var(--surface2);border:1px solid var(--border);border-radius:100px;padding:.3rem .85rem .3rem .4rem}
+.portal-user-chip .avatar{width:26px;height:26px;font-size:.62rem}
+.portal-user-chip span{font-size:.8rem;font-weight:600;color:var(--text)}
+.portal-nav{display:flex;gap:.25rem;margin-left:2rem}
+.portal-nav-item{padding:.4rem .85rem;border-radius:var(--radius);font-size:.82rem;font-weight:500;color:var(--text2);cursor:pointer;transition:all .15s;border:none;background:none;font-family:inherit}
+.portal-nav-item:hover{background:var(--surface2);color:var(--text)}
+.portal-nav-item.active{background:var(--teal-bg);color:var(--teal-dark);font-weight:600}
+.portal-content{flex:1;overflow-y:auto;padding:2rem;max-width:900px;width:100%;margin:0 auto}
+.portal-page{display:none}
+.portal-page.active{display:block;animation:fadeIn .2s ease}
+.portal-welcome{background:linear-gradient(135deg,var(--teal-dark),var(--teal));border-radius:var(--radius-xl);padding:1.75rem 2rem;color:white;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between}
+.portal-welcome h2{font-size:1.25rem;font-weight:700;margin-bottom:.25rem}
+.portal-welcome p{font-size:.875rem;opacity:.8}
+.portal-welcome-icon{width:56px;height:56px;background:rgba(255,255,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.portal-welcome-icon svg{width:28px;height:28px;stroke:white}
+.portal-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem}
+.portal-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem}
+.portal-stat .label{font-size:.75rem;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem}
+.portal-stat .value{font-size:1.5rem;font-weight:700;color:var(--text)}
+.portal-stat .sub{font-size:.75rem;color:var(--text3);margin-top:2px}
+.appt-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:.75rem;display:flex;align-items:center;gap:1rem;transition:box-shadow .2s}
+.appt-card:hover{box-shadow:var(--shadow-md)}
+.appt-card-date{background:var(--teal-bg);border:1px solid var(--teal-border);border-radius:var(--radius);padding:.5rem .75rem;text-align:center;min-width:52px}
+.appt-card-date .day{font-size:1.25rem;font-weight:700;color:var(--teal-dark);line-height:1}
+.appt-card-date .month{font-size:.65rem;font-weight:700;text-transform:uppercase;color:var(--teal);margin-top:2px}
+.appt-card-info{flex:1}
+.appt-card-info strong{display:block;font-size:.9rem;font-weight:600;color:var(--text)}
+.appt-card-info span{font-size:.78rem;color:var(--text3)}
+.pront-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:.75rem;overflow:hidden}
+.pront-card-header{padding:.9rem 1.25rem;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.pront-card-header:hover{background:var(--teal-bg)}
+.pront-card-header h4{font-size:.875rem;font-weight:600;color:var(--text)}
+.pront-card-header span{font-size:.75rem;color:var(--text3)}
+.pront-card-body{padding:1rem 1.25rem}
+.pront-field{margin-bottom:.75rem}
+.pront-field:last-child{margin-bottom:0}
+.pront-field label{display:block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:.2rem}
+.pront-field p{font-size:.875rem;color:var(--text2);line-height:1.6}
+.rec-card{background:white;border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:.75rem}
+.rec-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem;padding-bottom:.75rem;border-bottom:2px solid var(--teal)}
+.rec-card-top h4{font-size:.9rem;font-weight:700;color:var(--teal-dark)}
+.rec-card-top p{font-size:.75rem;color:var(--text3)}
+.rec-meds{font-size:.875rem;color:var(--text);white-space:pre-line;line-height:1.7;background:var(--surface2);border-radius:var(--radius);padding:.75rem;margin-bottom:.75rem}
+
+@media(max-width:700px){
+  .portal-stats{grid-template-columns:repeat(2,1fr)}
+  .portal-nav{display:none}
+  .portal-content{padding:1rem}
+}
+/* ══════════════════════════════════
+   APP SHELL (SISTEMA INTERNO)
+   Layout de dois painéis: sidebar fixa + área principal.
+   display:none por padrão — ativado via JS após login.
+══════════════════════════════════ */
+#screen-app{display:none;height:100vh;flex-direction:row}
+.sidebar{width:var(--sidebar-w);background:var(--text);display:flex;flex-direction:column;flex-shrink:0}
+.sidebar-logo{padding:1.25rem 1.25rem 1rem;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sidebar-logo .logo-icon{width:34px;height:34px;background:var(--teal);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.sidebar-logo .logo-icon svg{width:18px;height:18px;stroke:white}
+.sidebar-logo span{font-size:1rem;font-weight:700;color:white}
+.sidebar-user{padding:.9rem 1.25rem;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.08)}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:white;flex-shrink:0}
+.avatar-lg{width:44px;height:44px;font-size:.85rem}
+.sidebar-user-info{flex:1;min-width:0}
+.sidebar-user-info strong{display:block;font-size:.8rem;font-weight:600;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-user-info span{font-size:.72rem;color:rgba(255,255,255,.45)}
+nav.sidebar-nav{flex:1;padding:1rem .75rem;overflow-y:auto}
+.nav-section{margin-bottom:1.25rem}
+.nav-section-label{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.3);padding:.25rem .5rem;margin-bottom:.25rem}
+.nav-item{display:flex;align-items:center;gap:10px;padding:.55rem .75rem;border-radius:var(--radius);cursor:pointer;transition:all .15s;color:rgba(255,255,255,.55);font-size:.85rem;font-weight:500;text-decoration:none}
+.nav-item svg{width:16px;height:16px;flex-shrink:0}
+.nav-item:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.9)}
+.nav-item.active{background:var(--teal);color:white}
+.sidebar-bottom{padding:.75rem;border-top:1px solid rgba(255,255,255,.08)}
+.sidebar-bottom .nav-item{color:rgba(255,255,255,.4)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:56px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 1.5rem;gap:1rem;flex-shrink:0}
+.topbar-title{font-size:1rem;font-weight:700;color:var(--text);flex:1}
+.topbar-actions{display:flex;align-items:center;gap:.75rem}
+.page-content{flex:1;overflow-y:auto;padding:1.5rem}
+
+/* ══════════════════════════════════
+   CARDS DE ESTATÍSTICAS
+   Grade com 4 colunas no dashboard.
+══════════════════════════════════ */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;transition:box-shadow .2s}
+.stat-card:hover{box-shadow:var(--shadow-md)}
+.stat-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem}
+.stat-icon{width:38px;height:38px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center}
+.stat-icon svg{width:18px;height:18px}
+.stat-icon.teal{background:var(--teal-bg);color:var(--teal)}
+.stat-icon.blue{background:var(--blue-bg);color:var(--blue)}
+.stat-icon.green{background:var(--green-bg);color:var(--green)}
+.stat-icon.amber{background:var(--amber-bg);color:var(--amber)}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:100px;font-size:.7rem;font-weight:600}
+.badge-green{background:var(--green-bg);color:var(--green)}
+.badge-red{background:var(--red-bg);color:var(--red)}
+.badge-amber{background:var(--amber-bg);color:#B45309}
+.badge-blue{background:var(--blue-bg);color:var(--blue)}
+.badge-teal{background:var(--teal-bg);color:var(--teal-dark)}
+.badge-gray{background:var(--surface2);color:var(--text2)}
+.stat-value{font-size:1.75rem;font-weight:700;color:var(--text);line-height:1.1}
+.stat-label{font-size:.78rem;color:var(--text3);margin-top:2px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+.card-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-header h3{font-size:.9rem;font-weight:700;color:var(--text)}
+.card-body{padding:1.25rem}
+
+/* ══════════════════════════════════
+   TABELAS
+   Estilos para as tabelas de listagem
+   (agendamentos, pacientes, médicos).
+══════════════════════════════════ */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{padding:.65rem 1rem;text-align:left;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);background:var(--surface2);border-bottom:1px solid var(--border)}
+td{padding:.75rem 1rem;border-bottom:1px solid var(--border);font-size:.85rem;color:var(--text2);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface2)}
+td strong{color:var(--text);font-weight:600}
+
+/* ══════════════════════════════════
+   MODAIS (JANELAS FLUTUANTES)
+   Sobreposição escura + caixa centralizada.
+   display:none por padrão; classe .open ativa via JS.
+══════════════════════════════════ */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:1000;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius-xl);width:100%;max-width:520px;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:modalIn .2s ease}
+@keyframes modalIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.modal-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-header h3{font-size:1rem;font-weight:700}
+.modal-close{width:28px;height:28px;border-radius:6px;border:none;background:var(--surface2);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);font-size:1rem;transition:background .15s}
+.modal-close:hover{background:var(--border)}
+.modal-body{padding:1.5rem}
+.modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;gap:.75rem;justify-content:flex-end}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-group.full{grid-column:1/-1}
+select{width:100%;padding:.7rem 1rem;border:1.5px solid var(--border2);border-radius:var(--radius);font-family:inherit;font-size:.875rem;color:var(--text);background:var(--surface);outline:none;cursor:pointer}
+select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,.12)}
+textarea{width:100%;padding:.75rem 1rem;border:1.5px solid var(--border2);border-radius:var(--radius);font-family:inherit;font-size:.875rem;color:var(--text);background:var(--surface);outline:none;resize:vertical;min-height:90px}
+textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,.12)}
+
+/* ══════════════════════════════════
+   BARRA DE BUSCA E FILTROS
+   Presente no topo de cada página de listagem.
+══════════════════════════════════ */
+.filter-bar{display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem;flex-wrap:wrap}
+.search-box{position:relative;flex:1;min-width:200px}
+.search-box input{width:100%;padding:.6rem .9rem .6rem 2.2rem;border:1.5px solid var(--border2);border-radius:var(--radius);font-family:inherit;font-size:.85rem;outline:none;background:var(--surface)}
+.search-box input:focus{border-color:var(--teal)}
+.search-box svg{position:absolute;left:.7rem;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--text3)}
+
+/* ── CALENDAR / AGENDA ── */
+.agenda-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.agenda-day-header{text-align:center;font-size:.72rem;font-weight:700;color:var(--text3);text-transform:uppercase;padding:.35rem 0}
+.agenda-cell{min-height:80px;border:1px solid var(--border);border-radius:var(--radius);padding:.4rem;background:var(--surface);position:relative}
+.agenda-cell.today{border-color:var(--teal);background:var(--teal-bg)}
+.agenda-date{font-size:.72rem;font-weight:700;color:var(--text2);margin-bottom:.25rem}
+.agenda-cell.today .agenda-date{color:var(--teal)}
+.agenda-appt{font-size:.65rem;background:var(--teal-bg);color:var(--teal-dark);border-radius:4px;padding:2px 5px;margin-bottom:2px;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:500}
+.agenda-appt:hover{background:var(--teal);color:white}
+.agenda-appt.canceled{background:var(--red-bg);color:var(--red);text-decoration:line-through}
+
+/* ══════════════════════════════════
+   PRONTUÁRIOS — LINHA DO TEMPO
+   Lista visual com pontos (dots) para
+   cada entrada do prontuário eletrônico.
+══════════════════════════════════ */
+.timeline-list{list-style:none;padding:0}
+.timeline-item{display:flex;gap:1rem;padding:.75rem 0;border-bottom:1px solid var(--border)}
+.timeline-item:last-child{border-bottom:none}
+.timeline-dot{width:10px;height:10px;border-radius:50%;background:var(--teal);flex-shrink:0;margin-top:5px}
+.timeline-meta{flex:1}
+.timeline-meta strong{font-size:.85rem;color:var(--text);font-weight:600}
+.timeline-meta span{display:block;font-size:.78rem;color:var(--text3)}
+.timeline-meta p{font-size:.83rem;color:var(--text2);margin-top:.25rem;line-height:1.5}
+
+/* ══════════════════════════════════
+   RECEITAS MÉDICAS
+   Layout que imita uma receita em papel,
+   com cabeçalho, prescrição e assinatura.
+══════════════════════════════════ */
+.receita-paper{background:white;border:1px solid var(--border);border-radius:var(--radius-lg);padding:2rem;max-width:500px;font-family:'Plus Jakarta Sans',sans-serif}
+.receita-header{border-bottom:2px solid var(--teal);padding-bottom:1rem;margin-bottom:1rem;display:flex;justify-content:space-between;align-items:flex-start}
+.receita-header h2{font-size:1.1rem;color:var(--teal-dark);font-weight:700}
+.receita-header p{font-size:.75rem;color:var(--text2)}
+.receita-section{margin-bottom:1rem}
+.receita-section label{display:block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:.25rem}
+.receita-section p{font-size:.875rem;color:var(--text)}
+.receita-footer{border-top:1px dashed var(--border2);padding-top:1rem;margin-top:1rem;display:flex;justify-content:space-between;align-items:flex-end}
+.receita-assinatura{text-align:right}
+.receita-assinatura .linha{width:150px;border-bottom:1px solid var(--text);margin-bottom:.25rem}
+.receita-assinatura p{font-size:.72rem;color:var(--text2)}
+
+/* ══════════════════════════════════
+   TRANSIÇÕES DE PÁGINA
+   .page fica oculto por padrão.
+   .page.active exibe com animação fadeIn.
+══════════════════════════════════ */
+.page{display:none;animation:fadeIn .2s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateX(6px)}to{opacity:1;transform:translateX(0)}}
+
+/* ══════════════════════════════════
+   GRADE DO DASHBOARD
+   2 colunas: coluna principal (2fr) + coluna lateral (1fr).
+══════════════════════════════════ */
+.dash-grid{display:grid;grid-template-columns:2fr 1fr;gap:1.25rem}
+.appt-today-item{display:flex;align-items:center;gap:.75rem;padding:.65rem 0;border-bottom:1px solid var(--border)}
+.appt-today-item:last-child{border-bottom:none}
+.appt-time{font-size:.75rem;font-weight:700;color:var(--teal);min-width:42px}
+.appt-info strong{display:block;font-size:.85rem;color:var(--text);font-weight:600}
+.appt-info span{font-size:.75rem;color:var(--text3)}
+.appt-status{margin-left:auto}
+.quick-links{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1.25rem}
+.quick-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem;cursor:pointer;transition:all .2s;text-align:center}
+.quick-card:hover{border-color:var(--teal);background:var(--teal-bg);transform:translateY(-2px)}
+.quick-card svg{width:22px;height:22px;color:var(--teal);margin:0 auto .5rem;display:block}
+.quick-card span{font-size:.8rem;font-weight:600;color:var(--text2)}
+.quick-card:hover span{color:var(--teal-dark)}
+
+/* DETAIL VIEW */
+.detail-header{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem;display:flex;align-items:center;gap:1.25rem;margin-bottom:1.25rem}
+.detail-header-info h2{font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:.25rem}
+.detail-header-info p{font-size:.83rem;color:var(--text2)}
+.detail-header-actions{margin-left:auto;display:flex;gap:.75rem}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.25rem}
+.info-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem}
+.info-card label{display:block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:.35rem}
+.info-card p{font-size:.875rem;color:var(--text);font-weight:500}
+
+/* ══════════════════════════════════
+   RESPONSIVIDADE — telas menores que 900px
+   Reduz colunas para melhor leitura em tablets.
+══════════════════════════════════ */
+@media(max-width:900px){
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .dash-grid{grid-template-columns:1fr}
+  .info-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     LOGIN
+════════════════════════════════════════ -->
+<div id="screen-login">
+  <div class="login-art">
+    <div class="login-art-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </div>
+      <span>ClínicaSys</span>
+    </div>
+    <h1>Gestão clínica inteligente e segura</h1>
+    <p>Plataforma integrada para pacientes, médicos, agendamentos, prontuários e receitas.</p>
+    <div class="login-art-cards">
+      <div class="art-card">Pacientes</div>
+      <div class="art-card">Médicos</div>
+      <div class="art-card">Agendamentos</div>
+      <div class="art-card">Prontuários</div>
+      <div class="art-card">Receitas</div>
+    </div>
+  </div>
+  <div class="login-form-side">
+    <div class="login-box">
+      <h2>Bem-vindo de volta</h2>
+      <p>Entre com suas credenciais para acessar o sistema.</p>
+      <div class="login-hint">
+        <strong>Demo:</strong> qualquer e-mail e senha funcionam. Selecione um perfil abaixo.
+      </div>
+      <div class="form-group">
+        <label>E-mail</label>
+        <input type="email" id="login-email" value="admin@clinica.com" placeholder="seu@email.com">
+      </div>
+      <div class="form-group">
+        <label>Senha</label>
+        <input type="password" id="login-senha" value="••••••••" placeholder="••••••••">
+      </div>
+      <div class="form-group">
+        <label>Perfil de acesso</label>
+        <select id="login-perfil">
+          <option value="gestor">Gestor</option>
+          <option value="medico">Médico</option>
+          <option value="recepcionista">Recepcionista</option>
+          <option value="paciente">Paciente</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="doLogin()">Entrar no sistema</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     PORTAL DO PACIENTE
+════════════════════════════════════════ -->
+<div id="screen-paciente">
+  <div class="portal-topbar">
+    <div class="logo-mark">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      </div>
+      ClínicaSys
+    </div>
+    <div class="portal-nav">
+      <button class="portal-nav-item active" onclick="goPortal('inicio')">Início</button>
+      <button class="portal-nav-item" onclick="goPortal('agendamentos')">Meus Agendamentos</button>
+      <button class="portal-nav-item" onclick="goPortal('prontuarios')">Prontuários</button>
+      <button class="portal-nav-item" onclick="goPortal('receitas')">Receitas</button>
+    </div>
+    <div class="portal-user-chip">
+      <div class="avatar" id="portal-avatar">AP</div>
+      <span id="portal-name">Ana Paula</span>
+    </div>
+    <button class="btn btn-ghost btn-sm" style="margin-left:.75rem" onclick="doLogout()">Sair</button>
+  </div>
+
+  <div class="portal-content">
+
+    <!-- INÍCIO -->
+    <div class="portal-page active" id="portal-page-inicio">
+      <div class="portal-welcome">
+        <div>
+          <h2 id="portal-welcome-name">Olá, Ana Paula!</h2>
+          <p>Bem-vinda ao seu portal de saúde. Aqui você acompanha suas consultas e exames.</p>
+        </div>
+        <div class="portal-welcome-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+      </div>
+      <div class="portal-stats">
+        <div class="portal-stat">
+          <div class="label">Próxima consulta</div>
+          <div class="value">21/03</div>
+          <div class="sub">Dr. Ricardo Souza · 08:00</div>
+        </div>
+        <div class="portal-stat">
+          <div class="label">Total de consultas</div>
+          <div class="value">5</div>
+          <div class="sub">Histórico completo</div>
+        </div>
+        <div class="portal-stat">
+          <div class="label">Receitas ativas</div>
+          <div class="value">2</div>
+          <div class="sub">Válidas por 30 dias</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Próximas consultas</h3><button class="btn btn-teal-outline btn-sm" onclick="goPortal('agendamentos')">Ver todas</button></div>
+        <div class="card-body" style="padding:0">
+          <div class="appt-card" style="border:none;border-bottom:1px solid var(--border);border-radius:0">
+            <div class="appt-card-date"><div class="day">21</div><div class="month">Mar</div></div>
+            <div class="appt-card-info">
+              <strong>Dr. Ricardo Souza — Cardiologia</strong>
+              <span>08:00 · Consulta de acompanhamento</span>
+            </div>
+            <span class="badge badge-green">Confirmada</span>
+          </div>
+          <div class="appt-card" style="border:none;border-radius:0">
+            <div class="appt-card-date"><div class="day">15</div><div class="month">Abr</div></div>
+            <div class="appt-card-info">
+              <strong>Dr. Ricardo Souza — Cardiologia</strong>
+              <span>09:30 · Retorno Holter</span>
+            </div>
+            <span class="badge badge-blue">Agendada</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AGENDAMENTOS DO PACIENTE -->
+    <div class="portal-page" id="portal-page-agendamentos">
+      <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:1.25rem;color:var(--text)">Meus Agendamentos</h2>
+      <div class="appt-card">
+        <div class="appt-card-date"><div class="day">21</div><div class="month">Mar</div></div>
+        <div class="appt-card-info"><strong>Dr. Ricardo Souza — Cardiologia</strong><span>08:00 · Consulta de acompanhamento · ClínicaSys</span></div>
+        <span class="badge badge-green">Confirmada</span>
+      </div>
+      <div class="appt-card">
+        <div class="appt-card-date"><div class="day">15</div><div class="month">Abr</div></div>
+        <div class="appt-card-info"><strong>Dr. Ricardo Souza — Cardiologia</strong><span>09:30 · Retorno Holter · ClínicaSys</span></div>
+        <span class="badge badge-blue">Agendada</span>
+      </div>
+      <div class="appt-card">
+        <div class="appt-card-date"><div class="day">14</div><div class="month">Mar</div></div>
+        <div class="appt-card-info"><strong>Dr. Ricardo Souza — Cardiologia</strong><span>10:00 · Consulta inicial · ClínicaSys</span></div>
+        <span class="badge badge-gray">Realizada</span>
+      </div>
+      <div class="appt-card">
+        <div class="appt-card-date"><div class="day">10</div><div class="month">Fev</div></div>
+        <div class="appt-card-info"><strong>Dra. Julia Alves — Clínica Geral</strong><span>11:00 · Check-up anual · ClínicaSys</span></div>
+        <span class="badge badge-gray">Realizada</span>
+      </div>
+      <div class="appt-card">
+        <div class="appt-card-date"><div class="day">08</div><div class="month">Jan</div></div>
+        <div class="appt-card-info"><strong>Dra. Julia Alves — Clínica Geral</strong><span>14:00 · Consulta de rotina · ClínicaSys</span></div>
+        <span class="badge badge-red">Cancelada</span>
+      </div>
+    </div>
+
+    <!-- PRONTUÁRIOS DO PACIENTE -->
+    <div class="portal-page" id="portal-page-prontuarios">
+      <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:1.25rem;color:var(--text)">Meus Prontuários</h2>
+      <p style="font-size:.83rem;color:var(--text3);margin-bottom:1.25rem;background:var(--amber-bg);border:1px solid var(--amber-border);padding:.6rem .9rem;border-radius:var(--radius)">
+        ⚠️ As informações clínicas são de acesso restrito. Apenas você e seus médicos podem visualizá-las.
+      </p>
+      <div class="pront-card">
+        <div class="pront-card-header" onclick="togglePront(this)">
+          <div><h4>Consulta — Dr. Ricardo Souza · Cardiologia</h4><span>14/03/2026</span></div>
+          <span style="color:var(--text3);font-size:.8rem">▼ Ver detalhes</span>
+        </div>
+        <div class="pront-card-body">
+          <div class="pront-field"><label>Queixa principal</label><p>Dor precordial e palpitações</p></div>
+          <div class="pront-field"><label>Diagnóstico</label><p>Arritmia supraventricular — CID I47.1</p></div>
+          <div class="pront-field"><label>Conduta</label><p>Holter 24h solicitado. Iniciado Atenolol 25mg. Retorno em 30 dias.</p></div>
+        </div>
+      </div>
+      <div class="pront-card">
+        <div class="pront-card-header" onclick="togglePront(this)">
+          <div><h4>Consulta — Dra. Julia Alves · Clínica Geral</h4><span>10/02/2026</span></div>
+          <span style="color:var(--text3);font-size:.8rem">▼ Ver detalhes</span>
+        </div>
+        <div class="pront-card-body" style="display:none">
+          <div class="pront-field"><label>Queixa principal</label><p>Check-up anual — sem queixas</p></div>
+          <div class="pront-field"><label>Diagnóstico</label><p>Paciente saudável. Exames de rotina solicitados.</p></div>
+          <div class="pront-field"><label>Conduta</label><p>Hemograma, glicemia em jejum e perfil lipídico. Retorno com resultados.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECEITAS DO PACIENTE -->
+    <div class="portal-page" id="portal-page-receitas">
+      <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:1.25rem;color:var(--text)">Minhas Receitas</h2>
+      <div class="rec-card">
+        <div class="rec-card-top">
+          <div><h4>Receita Simples</h4><p>Dr. Ricardo Souza · CRM/AM 12345</p></div>
+          <div style="text-align:right"><span class="badge badge-teal">Simples</span><p style="font-size:.72rem;color:var(--text3);margin-top:4px">REC-001 · 14/03/2026</p></div>
+        </div>
+        <div class="rec-meds">Atenolol 25mg
+1 comprimido ao dia pela manhã em jejum
+Uso contínuo — 30 dias</div>
+        <p style="font-size:.78rem;color:var(--text2);margin-bottom:.75rem"><strong>Orientações:</strong> Monitorar PA. Não interromper uso sem orientação médica.</p>
+        <div style="display:flex;gap:.75rem">
+          <button class="btn btn-ghost btn-sm" onclick="showToast('Função de impressão disponível em breve!')">Imprimir</button>
+          <span style="font-size:.75rem;color:var(--text3);align-self:center">Válida por 30 dias</span>
+        </div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-card-top">
+          <div><h4>Receita Controlada</h4><p>Dr. Ricardo Souza · CRM/AM 12345</p></div>
+          <div style="text-align:right"><span class="badge badge-red">Controlada</span><p style="font-size:.72rem;color:var(--text3);margin-top:4px">REC-003 · 05/03/2026</p></div>
+        </div>
+        <div class="rec-meds">Losartana Potássica 100mg
+1 comprimido ao dia — uso contínuo</div>
+        <p style="font-size:.78rem;color:var(--text2);margin-bottom:.75rem"><strong>Orientações:</strong> Dieta hipossódica. Atividade física regular. Monitoramento diário da PA.</p>
+        <div style="display:flex;gap:.75rem">
+          <button class="btn btn-ghost btn-sm" onclick="showToast('Função de impressão disponível em breve!')">Imprimir</button>
+          <span style="font-size:.75rem;color:var(--text3);align-self:center">Válida por 30 dias</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     APP SHELL
+════════════════════════════════════════ -->
+<div id="screen-app">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </div>
+      <span>ClínicaSys</span>
+    </div>
+    <div class="sidebar-user">
+      <div class="avatar" id="sb-avatar">GE</div>
+      <div class="sidebar-user-info">
+        <strong id="sb-name">Gestor</strong>
+        <span id="sb-role">Administrador</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-label">Principal</div>
+        <a class="nav-item active" onclick="goTo('dashboard')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </a>
+        <a class="nav-item" onclick="goTo('agendamentos')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Agendamentos
+        </a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">Cadastros</div>
+        <a class="nav-item" onclick="goTo('pacientes')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Pacientes
+        </a>
+        <a class="nav-item" onclick="goTo('medicos')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Médicos
+        </a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">Clínico</div>
+        <a class="nav-item" onclick="goTo('prontuarios')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Prontuários
+        </a>
+        <a class="nav-item" onclick="goTo('receitas')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="12" y2="16"/></svg>
+          Receitas
+        </a>
+      </div>
+    </nav>
+    <div class="sidebar-bottom">
+      <a class="nav-item" onclick="doLogout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sair
+      </a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <span class="topbar-title" id="topbar-title">Dashboard</span>
+      <div class="topbar-actions">
+        <button class="btn btn-primary btn-sm" id="topbar-action-btn" onclick="topbarAction()">+ Novo Agendamento</button>
+      </div>
+    </div>
+    <div class="page-content">
+
+      <!-- ── DASHBOARD ── -->
+      <div class="page active" id="page-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div class="stat-icon teal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              </div>
+              <span class="badge badge-green">+12%</span>
+            </div>
+            <div class="stat-value">248</div>
+            <div class="stat-label">Pacientes cadastrados</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div class="stat-icon blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </div>
+              <span class="badge badge-blue">Hoje</span>
+            </div>
+            <div class="stat-value">14</div>
+            <div class="stat-label">Consultas agendadas</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div class="stat-icon green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </div>
+              <span class="badge badge-teal">Ativos</span>
+            </div>
+            <div class="stat-value">9</div>
+            <div class="stat-label">Médicos disponíveis</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <div class="stat-icon amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+              <span class="badge badge-amber">Mês</span>
+            </div>
+            <div class="stat-value">87</div>
+            <div class="stat-label">Prontuários registrados</div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Consultas de hoje</h3>
+              <span class="badge badge-teal">21 Mar 2026</span>
+            </div>
+            <div class="card-body">
+              <div class="appt-today-item">
+                <div class="appt-time">08:00</div>
+                <div class="appt-info"><strong>Ana Paula Ferreira</strong><span>Dr. Ricardo Souza · Cardiologia</span></div>
+                <div class="appt-status"><span class="badge badge-green">Confirmada</span></div>
+              </div>
+              <div class="appt-today-item">
+                <div class="appt-time">09:00</div>
+                <div class="appt-info"><strong>Carlos Mendes</strong><span>Dra. Julia Alves · Clínica Geral</span></div>
+                <div class="appt-status"><span class="badge badge-green">Confirmada</span></div>
+              </div>
+              <div class="appt-today-item">
+                <div class="appt-time">10:30</div>
+                <div class="appt-info"><strong>Fernanda Lima</strong><span>Dr. Paulo Neto · Pediatria</span></div>
+                <div class="appt-status"><span class="badge badge-amber">Aguardando</span></div>
+              </div>
+              <div class="appt-today-item">
+                <div class="appt-time">11:00</div>
+                <div class="appt-info"><strong>Roberto Alves</strong><span>Dra. Sandra Costa · Dermatologia</span></div>
+                <div class="appt-status"><span class="badge badge-red">Cancelada</span></div>
+              </div>
+              <div class="appt-today-item">
+                <div class="appt-time">14:00</div>
+                <div class="appt-info"><strong>Mariana Santos</strong><span>Dr. Ricardo Souza · Cardiologia</span></div>
+                <div class="appt-status"><span class="badge badge-blue">Agendada</span></div>
+              </div>
+              <div class="appt-today-item">
+                <div class="appt-time">15:30</div>
+                <div class="appt-info"><strong>João Oliveira</strong><span>Dra. Julia Alves · Clínica Geral</span></div>
+                <div class="appt-status"><span class="badge badge-blue">Agendada</span></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="card" style="margin-bottom:1.25rem">
+              <div class="card-header"><h3>Acesso rápido</h3></div>
+              <div class="card-body" style="padding:.75rem">
+                <div class="quick-links">
+                  <div class="quick-card" onclick="goTo('agendamentos')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span>Agendar</span>
+                  </div>
+                  <div class="quick-card" onclick="goTo('pacientes')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                    <span>Pacientes</span>
+                  </div>
+                  <div class="quick-card" onclick="goTo('prontuarios')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    <span>Prontuários</span>
+                  </div>
+                  <div class="quick-card" onclick="goTo('receitas')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+                    <span>Receitas</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3>Fila de espera</h3></div>
+              <div class="card-body" style="padding:.75rem 1.25rem">
+                <div style="display:flex;align-items:center;gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--border)">
+                  <div class="avatar" style="width:30px;height:30px;font-size:.65rem">TS</div>
+                  <div style="flex:1"><strong style="font-size:.82rem;color:var(--text)">Thiago Santos</strong><br><span style="font-size:.72rem;color:var(--text3)">Cardiologia · 10:30</span></div>
+                  <span class="badge badge-amber">1°</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:.75rem;padding:.5rem 0">
+                  <div class="avatar" style="width:30px;height:30px;font-size:.65rem">LD</div>
+                  <div style="flex:1"><strong style="font-size:.82rem;color:var(--text)">Lúcia Dias</strong><br><span style="font-size:.72rem;color:var(--text3)">Clínica Geral · 11:00</span></div>
+                  <span class="badge badge-gray">2°</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── AGENDAMENTOS ── -->
+      <div class="page" id="page-agendamentos">
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" placeholder="Buscar paciente ou médico..." oninput="filterTable('agendamentos',this.value)">
+          </div>
+          <select onchange="filterTableStatus('agendamentos',this.value)" style="width:auto">
+            <option value="">Todos os status</option>
+            <option value="Confirmada">Confirmadas</option>
+            <option value="Agendada">Agendadas</option>
+            <option value="Cancelada">Canceladas</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-agendamento')">+ Novo Agendamento</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table id="table-agendamentos">
+              <thead><tr><th>#</th><th>Paciente</th><th>Médico</th><th>Especialidade</th><th>Data</th><th>Hora</th><th>Status</th><th>Ações</th></tr></thead>
+              <tbody id="tbody-agendamentos"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PACIENTES ── -->
+      <div class="page" id="page-pacientes">
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" placeholder="Buscar por nome, CPF ou convênio..." oninput="filterTable('pacientes',this.value)">
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-paciente')">+ Novo Paciente</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table id="table-pacientes">
+              <thead><tr><th>#</th><th>Nome</th><th>CPF</th><th>Nascimento</th><th>Contato</th><th>Convênio</th><th>Ações</th></tr></thead>
+              <tbody id="tbody-pacientes"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── MÉDICOS ── -->
+      <div class="page" id="page-medicos">
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" placeholder="Buscar por nome, CRM ou especialidade..." oninput="filterTable('medicos',this.value)">
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-medico')">+ Novo Médico</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table id="table-medicos">
+              <thead><tr><th>Nome</th><th>CRM</th><th>Especialidade</th><th>Turno</th><th>Consultas (mês)</th><th>Status</th><th>Ações</th></tr></thead>
+              <tbody id="tbody-medicos"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PRONTUÁRIOS ── -->
+      <div class="page" id="page-prontuarios">
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" placeholder="Buscar prontuário por paciente ou médico...">
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-prontuario')">+ Novo Registro</button>
+        </div>
+        <div id="prontuarios-list"></div>
+      </div>
+
+      <!-- ── RECEITAS ── -->
+      <div class="page" id="page-receitas">
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" placeholder="Buscar receita...">
+          </div>
+          <select style="width:auto">
+            <option>Todos os tipos</option>
+            <option>Simples</option>
+            <option>Controlada</option>
+            <option>Especial</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-receita')">+ Nova Receita</button>
+        </div>
+        <div id="receitas-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:1.25rem"></div>
+      </div>
+
+    </div><!-- end page-content -->
+  </div><!-- end main -->
+</div><!-- end screen-app -->
+
+<!-- ════════════════════════════════════════
+     MODAIS
+════════════════════════════════════════ -->
+
+<!-- Modal Agendamento -->
+<div class="modal-overlay" id="modal-agendamento">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Novo Agendamento</h3>
+      <button class="modal-close" onclick="closeModal('modal-agendamento')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group full">
+          <label>Paciente</label>
+          <select id="ag-paciente">
+            <option>Ana Paula Ferreira</option><option>Carlos Mendes</option><option>Fernanda Lima</option><option>Roberto Alves</option><option>Mariana Santos</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Médico</label>
+          <select id="ag-medico">
+            <option>Dr. Ricardo Souza</option><option>Dra. Julia Alves</option><option>Dr. Paulo Neto</option><option>Dra. Sandra Costa</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Especialidade</label>
+          <select><option>Cardiologia</option><option>Clínica Geral</option><option>Pediatria</option><option>Dermatologia</option></select>
+        </div>
+        <div class="form-group">
+          <label>Data</label>
+          <input type="date" id="ag-data" value="2026-03-21">
+        </div>
+        <div class="form-group">
+          <label>Horário</label>
+          <select id="ag-hora">
+            <option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Observação</label>
+          <textarea placeholder="Motivo da consulta ou observações..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-agendamento')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveAgendamento()">Salvar Agendamento</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Paciente -->
+<div class="modal-overlay" id="modal-paciente">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Novo Paciente</h3>
+      <button class="modal-close" onclick="closeModal('modal-paciente')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group full"><label>Nome completo</label><input type="text" placeholder="Nome do paciente"></div>
+        <div class="form-group"><label>CPF</label><input type="text" placeholder="000.000.000-00"></div>
+        <div class="form-group"><label>Data de nascimento</label><input type="date"></div>
+        <div class="form-group"><label>Telefone</label><input type="text" placeholder="(92) 99999-0000"></div>
+        <div class="form-group"><label>E-mail</label><input type="email" placeholder="paciente@email.com"></div>
+        <div class="form-group full"><label>Endereço</label><input type="text" placeholder="Rua, número, bairro"></div>
+        <div class="form-group"><label>Convênio</label><select><option>Particular</option><option>Unimed</option><option>Bradesco Saúde</option><option>SulAmérica</option><option>Amil</option></select></div>
+        <div class="form-group"><label>Nº do convênio</label><input type="text" placeholder="000000000"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-paciente')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="savePaciente()">Cadastrar Paciente</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Médico -->
+<div class="modal-overlay" id="modal-medico">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Novo Médico</h3>
+      <button class="modal-close" onclick="closeModal('modal-medico')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group full"><label>Nome completo</label><input type="text" placeholder="Dr(a). Nome"></div>
+        <div class="form-group"><label>CRM</label><input type="text" placeholder="CRM/AM 00000"></div>
+        <div class="form-group"><label>Especialidade</label><select><option>Cardiologia</option><option>Clínica Geral</option><option>Pediatria</option><option>Dermatologia</option><option>Neurologia</option><option>Ortopedia</option></select></div>
+        <div class="form-group"><label>Telefone</label><input type="text" placeholder="(92) 99999-0000"></div>
+        <div class="form-group"><label>E-mail</label><input type="email" placeholder="medico@clinica.com"></div>
+        <div class="form-group full"><label>Turno de atendimento</label>
+          <select><option>Manhã (08h–12h)</option><option>Tarde (13h–17h)</option><option>Integral (08h–17h)</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-medico')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveMedico()">Cadastrar Médico</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Prontuário -->
+<div class="modal-overlay" id="modal-prontuario">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Novo Registro de Prontuário</h3>
+      <button class="modal-close" onclick="closeModal('modal-prontuario')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Paciente</label><select><option>Ana Paula Ferreira</option><option>Carlos Mendes</option><option>Fernanda Lima</option><option>Roberto Alves</option></select></div>
+        <div class="form-group"><label>Médico</label><select><option>Dr. Ricardo Souza</option><option>Dra. Julia Alves</option><option>Dr. Paulo Neto</option></select></div>
+        <div class="form-group full"><label>Queixa principal</label><textarea placeholder="Descreva a queixa principal do paciente..."></textarea></div>
+        <div class="form-group full"><label>Histórico e exame físico</label><textarea placeholder="Histórico relevante, sinais vitais, exame físico..."></textarea></div>
+        <div class="form-group full"><label>Diagnóstico</label><input type="text" placeholder="CID-10 e descrição do diagnóstico"></div>
+        <div class="form-group full"><label>Conduta / Tratamento</label><textarea placeholder="Conduta médica, exames solicitados, encaminhamentos..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-prontuario')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveProntuario()">Salvar Prontuário</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Receita -->
+<div class="modal-overlay" id="modal-receita">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Nova Receita Médica</h3>
+      <button class="modal-close" onclick="closeModal('modal-receita')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Paciente</label><select><option>Ana Paula Ferreira</option><option>Carlos Mendes</option><option>Fernanda Lima</option></select></div>
+        <div class="form-group"><label>Tipo de receita</label><select><option>Simples</option><option>Controlada</option><option>Especial</option></select></div>
+        <div class="form-group full"><label>Medicamentos prescritos</label><textarea placeholder="Ex: Losartana 50mg — 1 comprimido ao dia por 30 dias&#10;Atenolol 25mg — 1 comprimido ao dia em jejum"></textarea></div>
+        <div class="form-group full"><label>Orientações ao paciente</label><textarea placeholder="Instruções de uso, cuidados, dieta..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-receita')">Cancelar</button>
+      <button class="btn btn-primary btn-sm" onclick="saveReceita()">Emitir Receita</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+// DADOS SIMULADOS (MOCK DATA)
+// Em um sistema real estes dados viriam de uma API
+// (ex: fetch("https://api.clinica.com/agendamentos")).
+// Aqui estão fixos em memória para fins de demonstração.
+// ════════════════════════════════════════════════
+const DATA = {
+  agendamentos:[
+    {id:'AG001',paciente:'Ana Paula Ferreira',medico:'Dr. Ricardo Souza',especialidade:'Cardiologia',data:'21/03/2026',hora:'08:00',status:'Confirmada'},
+    {id:'AG002',paciente:'Carlos Mendes',medico:'Dra. Julia Alves',especialidade:'Clínica Geral',data:'21/03/2026',hora:'09:00',status:'Confirmada'},
+    {id:'AG003',paciente:'Fernanda Lima',medico:'Dr. Paulo Neto',especialidade:'Pediatria',data:'21/03/2026',hora:'10:30',status:'Aguardando'},
+    {id:'AG004',paciente:'Roberto Alves',medico:'Dra. Sandra Costa',especialidade:'Dermatologia',data:'21/03/2026',hora:'11:00',status:'Cancelada'},
+    {id:'AG005',paciente:'Mariana Santos',medico:'Dr. Ricardo Souza',especialidade:'Cardiologia',data:'21/03/2026',hora:'14:00',status:'Agendada'},
+    {id:'AG006',paciente:'João Oliveira',medico:'Dra. Julia Alves',especialidade:'Clínica Geral',data:'21/03/2026',hora:'15:30',status:'Agendada'},
+    {id:'AG007',paciente:'Beatriz Costa',medico:'Dr. Paulo Neto',especialidade:'Pediatria',data:'22/03/2026',hora:'08:00',status:'Agendada'},
+    {id:'AG008',paciente:'Pedro Henrique',medico:'Dra. Sandra Costa',especialidade:'Dermatologia',data:'22/03/2026',hora:'09:30',status:'Agendada'},
+    {id:'AG009',paciente:'Larissa Matos',medico:'Dr. Ricardo Souza',especialidade:'Cardiologia',data:'23/03/2026',hora:'10:00',status:'Confirmada'},
+    {id:'AG010',paciente:'Thiago Santos',medico:'Dra. Julia Alves',especialidade:'Clínica Geral',data:'23/03/2026',hora:'11:00',status:'Agendada'},
+  ],
+  pacientes:[
+    {id:'P001',nome:'Ana Paula Ferreira',cpf:'123.456.789-01',nasc:'15/04/1985',tel:'(92) 98765-4321',convenio:'Unimed'},
+    {id:'P002',nome:'Carlos Mendes',cpf:'234.567.890-12',nasc:'22/09/1978',tel:'(92) 91234-5678',convenio:'Particular'},
+    {id:'P003',nome:'Fernanda Lima',cpf:'345.678.901-23',nasc:'03/07/2018',tel:'(92) 99876-5432',convenio:'Bradesco Saúde'},
+    {id:'P004',nome:'Roberto Alves',cpf:'456.789.012-34',nasc:'30/11/1960',tel:'(92) 93456-7890',convenio:'SulAmérica'},
+    {id:'P005',nome:'Mariana Santos',cpf:'567.890.123-45',nasc:'18/02/1992',tel:'(92) 94567-8901',convenio:'Amil'},
+    {id:'P006',nome:'João Oliveira',cpf:'678.901.234-56',nasc:'07/06/1970',tel:'(92) 95678-9012',convenio:'Unimed'},
+    {id:'P007',nome:'Beatriz Costa',cpf:'789.012.345-67',nasc:'25/03/2020',tel:'(92) 96789-0123',convenio:'Bradesco Saúde'},
+    {id:'P008',nome:'Pedro Henrique',cpf:'890.123.456-78',nasc:'14/08/1995',tel:'(92) 97890-1234',convenio:'Particular'},
+    {id:'P009',nome:'Larissa Matos',cpf:'901.234.567-89',nasc:'09/12/1988',tel:'(92) 98901-2345',convenio:'SulAmérica'},
+    {id:'P010',nome:'Thiago Santos',cpf:'012.345.678-90',nasc:'28/01/1975',tel:'(92) 99012-3456',convenio:'Unimed'},
+  ],
+  medicos:[
+    {nome:'Dr. Ricardo Souza',crm:'CRM/AM 12345',especialidade:'Cardiologia',turno:'Integral',consultas:32,status:'Ativo'},
+    {nome:'Dra. Julia Alves',crm:'CRM/AM 23456',especialidade:'Clínica Geral',turno:'Manhã',consultas:28,status:'Ativo'},
+    {nome:'Dr. Paulo Neto',crm:'CRM/AM 34567',especialidade:'Pediatria',turno:'Tarde',consultas:24,status:'Ativo'},
+    {nome:'Dra. Sandra Costa',crm:'CRM/AM 45678',especialidade:'Dermatologia',turno:'Manhã',consultas:19,status:'Ativo'},
+    {nome:'Dr. Marcos Lima',crm:'CRM/AM 56789',especialidade:'Neurologia',turno:'Integral',consultas:21,status:'Ativo'},
+    {nome:'Dra. Carla Reis',crm:'CRM/AM 67890',especialidade:'Ortopedia',turno:'Tarde',consultas:15,status:'Férias'},
+    {nome:'Dr. André Castro',crm:'CRM/AM 78901',especialidade:'Clínica Geral',turno:'Manhã',consultas:30,status:'Ativo'},
+    {nome:'Dra. Patrícia Moura',crm:'CRM/AM 89012',especialidade:'Endocrinologia',turno:'Integral',consultas:18,status:'Ativo'},
+    {nome:'Dr. Felipe Barros',crm:'CRM/AM 90123',especialidade:'Urologia',turno:'Manhã',consultas:12,status:'Ativo'},
+  ],
+  prontuarios:[
+    {paciente:'Ana Paula Ferreira',medico:'Dr. Ricardo Souza',data:'14/03/2026',queixa:'Dor precordial e palpitações',diagnostico:'Arritmia supraventricular — CID I47.1',conduta:'Holter 24h solicitado. Iniciado Atenolol 25mg. Retorno em 30 dias.'},
+    {paciente:'Carlos Mendes',medico:'Dra. Julia Alves',data:'10/03/2026',queixa:'Tosse persistente há 2 semanas',diagnostico:'Bronquite aguda — CID J20',conduta:'Aerossol com salbutamol. Amoxicilina 500mg 7 dias. Repouso relativo.'},
+    {paciente:'Mariana Santos',medico:'Dr. Ricardo Souza',data:'05/03/2026',queixa:'Hipertensão arterial — controle',diagnostico:'Hipertensão essencial — CID I10',conduta:'Ajuste de Losartana para 100mg. Orientações dietéticas. Retorno em 60 dias.'},
+    {paciente:'João Oliveira',medico:'Dra. Julia Alves',data:'01/03/2026',queixa:'Diabetes tipo 2 — acompanhamento',diagnostico:'Diabetes mellitus tipo 2 — CID E11',conduta:'Metformina 850mg mantida. HbA1c solicitada. Encaminhamento nutrição.'},
+  ],
+  receitas:[
+    {id:'REC-001',paciente:'Ana Paula Ferreira',medico:'Dr. Ricardo Souza',crm:'CRM/AM 12345',data:'14/03/2026',tipo:'Simples',medicamentos:'Atenolol 25mg\n1 comprimido ao dia pela manhã em jejum\nUso contínuo — 30 dias',orientacoes:'Monitorar PA. Não interromper uso sem orientação médica.'},
+    {id:'REC-002',paciente:'Carlos Mendes',medico:'Dra. Julia Alves',crm:'CRM/AM 23456',data:'10/03/2026',tipo:'Simples',medicamentos:'Amoxicilina 500mg\n1 cápsula de 8/8h por 7 dias\n\nSalbutamol spray\n2 jatos quando necessário',orientacoes:'Completar o ciclo do antibiótico. Retornar se piorar.'},
+    {id:'REC-003',paciente:'Mariana Santos',medico:'Dr. Ricardo Souza',crm:'CRM/AM 12345',data:'05/03/2026',tipo:'Controlada',medicamentos:'Losartana Potássica 100mg\n1 comprimido ao dia — uso contínuo',orientacoes:'Dieta hipossódica. Atividade física regular. Monitoramento diário da PA.'},
+  ]
+};
+
+// ════════════════════════════════════════════════
+// NAVEGAÇÃO ENTRE PÁGINAS (SPA — Single Page App)
+// Não recarrega o HTML — apenas esconde/mostra divs.
+// goTo(page): troca a página visível e atualiza a sidebar.
+// ════════════════════════════════════════════════
+// Títulos exibidos na topbar de acordo com a página ativa
+const pageTitles = {dashboard:'Dashboard',agendamentos:'Agendamentos',pacientes:'Pacientes',medicos:'Médicos',prontuarios:'Prontuários',receitas:'Receitas'};
+// Texto do botão de ação primária por página
+const pageActions = {dashboard:'+ Novo Agendamento',agendamentos:'+ Novo Agendamento',pacientes:'+ Novo Paciente',medicos:'+ Novo Médico',prontuarios:'+ Novo Registro',receitas:'+ Nova Receita'};
+// Qual modal abrir ao clicar no botão de ação de cada página
+const pageModals = {dashboard:'modal-agendamento',agendamentos:'modal-agendamento',pacientes:'modal-paciente',medicos:'modal-medico',prontuarios:'modal-prontuario',receitas:'modal-receita'};
+// Armazena qual página está ativa no momento
+let currentPage = 'dashboard';
+
+// Navega para a página indicada:
+// 1. Remove .active de todas as páginas
+// 2. Adiciona .active na página alvo
+// 3. Atualiza o item ativo na sidebar
+// 4. Atualiza título e botão da topbar
+function goTo(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+page+"'"))n.classList.add('active');
+  });
+  document.getElementById('topbar-title').textContent=pageTitles[page];
+  document.getElementById('topbar-action-btn').textContent=pageActions[page];
+  currentPage=page;
+}
+
+// Abre o modal correspondente à página atual quando o botão da topbar é clicado
+function topbarAction(){openModal(pageModals[currentPage]);}
+
+// ════════════════════════════════════════════════
+// AUTENTICAÇÃO (SIMULADA)
+// Em produção, isso seria validado via backend com JWT.
+// Aqui simulamos diferentes perfis de acesso.
+// ════════════════════════════════════════════════
+const profiles={
+  gestor:{name:'Dr. Admin Gestor',role:'Administrador',initials:'AG'},
+  medico:{name:'Dr. Ricardo Souza',role:'Médico — Cardiologia',initials:'RS'},
+  recepcionista:{name:'Maria Recepção',role:'Recepcionista',initials:'MR'},
+  paciente:{name:'Ana Paula Ferreira',role:'Paciente',initials:'AP'}
+};
+
+// Executada ao clicar em "Entrar".
+// Lê o perfil selecionado e redireciona para:
+//   - Portal do Paciente (se perfil = "paciente")
+//   - Sistema Interno (gestor, médico, recepcionista)
+function doLogin(){
+  const p=document.getElementById('login-perfil').value;
+  const pr=profiles[p];
+  document.getElementById('screen-login').style.display='none';
+
+  if(p==='paciente'){
+    document.getElementById('portal-avatar').textContent=pr.initials;
+    document.getElementById('portal-name').textContent=pr.name.split(' ')[0]+' '+pr.name.split(' ')[1];
+    document.getElementById('portal-welcome-name').textContent='Olá, '+pr.name.split(' ')[0]+'!';
+    document.getElementById('screen-paciente').style.display='flex';
+    document.getElementById('screen-paciente').style.flexDirection='column';
+  } else {
+    document.getElementById('sb-name').textContent=pr.name;
+    document.getElementById('sb-role').textContent=pr.role;
+    document.getElementById('sb-avatar').textContent=pr.initials;
+    document.getElementById('screen-app').style.display='flex';
+    renderAll();
+  }
+}
+
+// Oculta o sistema/portal e volta para a tela de login
+function doLogout(){
+  document.getElementById('screen-app').style.display='none';
+  document.getElementById('screen-paciente').style.display='none';
+  document.getElementById('screen-login').style.display='flex';
+}
+
+// Navegação interna do Portal do Paciente
+// Funciona igual ao goTo() mas para as páginas do portal
+function goPortal(page){
+  document.querySelectorAll('.portal-page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('portal-page-'+page).classList.add('active');
+  document.querySelectorAll('.portal-nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.portal-nav-item').forEach(n=>{
+    if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+page+"'"))n.classList.add('active');
+  });
+}
+
+// Expande ou recolhe o corpo de um prontuário ao clicar no cabeçalho
+// Alterna entre display:block e display:none
+function togglePront(header){
+  const body=header.nextElementSibling;
+  const isOpen=body.style.display!=='none';
+  body.style.display=isOpen?'none':'block';
+  header.querySelector('span:last-child').textContent=isOpen?'▼ Ver detalhes':'▲ Fechar';
+}
+
+// ════════════════════════════════════════════════
+// RENDERIZAÇÃO DAS TABELAS
+// Cada função gera HTML dinamicamente e injeta via innerHTML.
+// Usa template literals (crase) para montar o HTML com os dados.
+// ════════════════════════════════════════════════
+
+// Retorna o HTML de um badge colorido de acordo com o status
+function statusBadge(s){
+  const map={Confirmada:'badge-green',Agendada:'badge-blue',Cancelada:'badge-red',Aguardando:'badge-amber',Ativo:'badge-teal',Férias:'badge-amber'};
+  return `<span class="badge ${map[s]||'badge-gray'}">${s}</span>`;
+}
+// Extrai as iniciais de um nome completo (ex: "Ana Paula" → "AP")
+function initials(n){return n.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();}
+
+// Renderiza a tabela de agendamentos.
+// Aceita uma lista filtrada ou usa DATA.agendamentos completo.
+function renderAgendamentos(list){
+  list=list||DATA.agendamentos;
+  document.getElementById('tbody-agendamentos').innerHTML=list.map(a=>`
+    <tr>
+      <td><span style="font-size:.75rem;font-family:monospace;color:var(--text3)">${a.id}</span></td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="width:28px;height:28px;font-size:.6rem">${initials(a.paciente)}</div><strong>${a.paciente}</strong></div></td>
+      <td>${a.medico}</td>
+      <td><span class="badge badge-gray">${a.especialidade}</span></td>
+      <td>${a.data}</td>
+      <td><strong>${a.hora}</strong></td>
+      <td>${statusBadge(a.status)}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="alert('Agendamento ${a.id} — ${a.paciente}')">Ver</button></td>
+    </tr>`).join('');
+}
+
+// Renderiza a tabela de pacientes
+function renderPacientes(list){
+  list=list||DATA.pacientes;
+  document.getElementById('tbody-pacientes').innerHTML=list.map(p=>`
+    <tr>
+      <td><span style="font-size:.75rem;font-family:monospace;color:var(--text3)">${p.id}</span></td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="width:28px;height:28px;font-size:.6rem">${initials(p.nome)}</div><strong>${p.nome}</strong></div></td>
+      <td style="font-family:monospace;font-size:.8rem">${p.cpf}</td>
+      <td>${p.nasc}</td>
+      <td>${p.tel}</td>
+      <td><span class="badge badge-gray">${p.convenio}</span></td>
+      <td style="display:flex;gap:6px">
+        <button class="btn btn-teal-outline btn-sm" onclick="alert('Histórico de ${p.nome}')">Histórico</button>
+        <button class="btn btn-ghost btn-sm">Editar</button>
+      </td>
+    </tr>`).join('');
+}
+
+// Renderiza a tabela de médicos
+function renderMedicos(list){
+  list=list||DATA.medicos;
+  document.getElementById('tbody-medicos').innerHTML=list.map(m=>`
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="width:28px;height:28px;font-size:.6rem">${initials(m.nome.replace('Dr. ','').replace('Dra. ',''))}</div><strong>${m.nome}</strong></div></td>
+      <td style="font-family:monospace;font-size:.8rem">${m.crm}</td>
+      <td><span class="badge badge-blue">${m.especialidade}</span></td>
+      <td>${m.turno}</td>
+      <td><strong>${m.consultas}</strong></td>
+      <td>${statusBadge(m.status)}</td>
+      <td><button class="btn btn-ghost btn-sm">Editar</button></td>
+    </tr>`).join('');
+}
+
+// Renderiza os cards de prontuários com linha do tempo
+function renderProntuarios(){
+  document.getElementById('prontuarios-list').innerHTML=DATA.prontuarios.map(p=>`
+    <div class="card" style="margin-bottom:1rem">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;gap:.75rem">
+          <div class="avatar avatar-lg">${initials(p.paciente)}</div>
+          <div><strong style="font-size:.95rem">${p.paciente}</strong><br><span style="font-size:.78rem;color:var(--text3)">${p.medico} · ${p.data}</span></div>
+        </div>
+        <div style="display:flex;gap:.5rem">
+          <button class="btn btn-teal-outline btn-sm" onclick="alert('Exportar PDF — ${p.paciente}')">Exportar PDF</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <ul class="timeline-list">
+          <li class="timeline-item"><div class="timeline-dot"></div><div class="timeline-meta"><strong>Queixa principal</strong><p>${p.queixa}</p></div></li>
+          <li class="timeline-item"><div class="timeline-dot"></div><div class="timeline-meta"><strong>Diagnóstico</strong><p>${p.diagnostico}</p></div></li>
+          <li class="timeline-item"><div class="timeline-dot"></div><div class="timeline-meta"><strong>Conduta / Tratamento</strong><p>${p.conduta}</p></div></li>
+        </ul>
+      </div>
+    </div>`).join('');
+}
+
+// Renderiza os cards de receitas no formato papel
+function renderReceitas(){
+  document.getElementById('receitas-list').innerHTML=DATA.receitas.map(r=>`
+    <div class="receita-paper">
+      <div class="receita-header">
+        <div>
+          <h2>Receita Médica</h2>
+          <p>ClínicaSys · Sistema de Clínica Médica</p>
+        </div>
+        <div style="text-align:right">
+          <span class="badge ${r.tipo==='Controlada'?'badge-red':r.tipo==='Especial'?'badge-amber':'badge-teal'}">${r.tipo}</span>
+          <p style="font-size:.72rem;color:var(--text3);margin-top:4px">${r.id}</p>
+        </div>
+      </div>
+      <div class="receita-section"><label>Paciente</label><p>${r.paciente}</p></div>
+      <div class="receita-section"><label>Data de emissão</label><p>${r.data}</p></div>
+      <div class="receita-section"><label>Prescrição</label><p style="white-space:pre-line;font-size:.875rem;line-height:1.7">${r.medicamentos}</p></div>
+      ${r.orientacoes?`<div class="receita-section"><label>Orientações</label><p style="font-size:.83rem;color:var(--text2)">${r.orientacoes}</p></div>`:''}
+      <div class="receita-footer">
+        <div style="font-size:.78rem;color:var(--text3)">Válida por 30 dias</div>
+        <div class="receita-assinatura">
+          <div class="linha"></div>
+          <p>${r.medico}</p>
+          <p style="font-size:.7rem">${r.crm}</p>
+        </div>
+      </div>
+      <div style="margin-top:1rem;display:flex;gap:.75rem;justify-content:flex-end">
+        <button class="btn btn-ghost btn-sm" onclick="alert('Imprimir receita ${r.id}')">Imprimir</button>
+        <button class="btn btn-teal-outline btn-sm" onclick="alert('Arquivar receita ${r.id}')">Arquivar</button>
+      </div>
+    </div>`).join('');
+}
+
+// Chama todas as funções de renderização de uma vez.
+// Executada logo após o login no sistema interno.
+function renderAll(){
+  renderAgendamentos();renderPacientes();renderMedicos();renderProntuarios();renderReceitas();
+}
+
+// ════════════════════════════════════════════════
+// BUSCA E FILTROS
+// Filtra os dados em memória (sem requisição ao servidor)
+// e re-renderiza a tabela com os resultados.
+// ════════════════════════════════════════════════
+
+// Filtra por texto livre (nome, CPF, especialidade, etc.)
+function filterTable(type,q){
+  q=q.toLowerCase();
+  if(type==='agendamentos') renderAgendamentos(DATA.agendamentos.filter(a=>a.paciente.toLowerCase().includes(q)||a.medico.toLowerCase().includes(q)||a.especialidade.toLowerCase().includes(q)));
+  if(type==='pacientes') renderPacientes(DATA.pacientes.filter(p=>p.nome.toLowerCase().includes(q)||p.cpf.includes(q)||p.convenio.toLowerCase().includes(q)));
+  if(type==='medicos') renderMedicos(DATA.medicos.filter(m=>m.nome.toLowerCase().includes(q)||m.crm.toLowerCase().includes(q)||m.especialidade.toLowerCase().includes(q)));
+}
+// Filtra agendamentos por status (Confirmada, Agendada, Cancelada)
+function filterTableStatus(type,s){
+  if(!s){renderAgendamentos();return;}
+  renderAgendamentos(DATA.agendamentos.filter(a=>a.status===s));
+}
+
+// ════════════════════════════════════════════════
+// CONTROLE DE MODAIS
+// Adiciona/remove a classe .open para mostrar/ocultar.
+// Clicar fora do modal (no overlay) também fecha.
+// ════════════════════════════════════════════════
+
+// Abre um modal pelo seu id HTML
+function openModal(id){document.getElementById(id).classList.add('open');}
+// Fecha um modal pelo seu id HTML
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+// Fecha o modal ao clicar no fundo escuro (overlay), mas não ao clicar no conteúdo
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+
+// Salva novo agendamento: lê os campos do modal, cria objeto e insere no array DATA.
+// Em produção, faria um POST para a API.
+function saveAgendamento(){
+  const p=document.getElementById('ag-paciente').value;
+  const m=document.getElementById('ag-medico').value;
+  const d=document.getElementById('ag-data').value.split('-').reverse().join('/');
+  const h=document.getElementById('ag-hora').value;
+  const id='AG0'+(DATA.agendamentos.length+1).toString().padStart(2,'0');
+  DATA.agendamentos.unshift({id,paciente:p,medico:m,especialidade:'Clínica Geral',data:d,hora:h,status:'Agendada'});
+  renderAgendamentos();closeModal('modal-agendamento');
+  showToast('Agendamento criado com sucesso!');
+}
+// Simula o salvamento de um novo paciente (apenas fecha o modal e exibe toast)
+function savePaciente(){
+  showToast('Paciente cadastrado com sucesso!');closeModal('modal-paciente');
+}
+// Simula o salvamento de um novo médico
+function saveMedico(){
+  showToast('Médico cadastrado com sucesso!');closeModal('modal-medico');
+}
+// Simula o registro de um novo prontuário
+function saveProntuario(){
+  showToast('Prontuário registrado com sucesso!');closeModal('modal-prontuario');
+}
+// Simula a emissão de uma nova receita
+function saveReceita(){
+  showToast('Receita emitida com sucesso!');closeModal('modal-receita');
+}
+
+// ════════════════════════════════════════════════
+// NOTIFICAÇÃO TOAST
+// Exibe uma mensagem temporária no canto inferior direito.
+// Criada dinamicamente na primeira chamada e reaproveitada.
+// Some após 2.8 segundos via opacity:0.
+// ════════════════════════════════════════════════
+function showToast(msg){
+  let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;bottom:1.5rem;right:1.5rem;background:var(--teal);color:white;padding:.75rem 1.25rem;border-radius:var(--radius-lg);font-size:.875rem;font-weight:500;box-shadow:var(--shadow-md);z-index:9999;transition:opacity .3s';document.body.appendChild(t);}
+  t.textContent=msg;t.style.opacity='1';
+  setTimeout(()=>t.style.opacity='0',2800);
+}
+</script>
+</body>
+</html>
